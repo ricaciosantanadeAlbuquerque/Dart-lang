@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-void main(List<String> args) => cep(cep: entradaCep());
+ Future<void> main(List<String> args)async => cep(cep: entradaCep());
 
 String entradaCep() {
   while (true) {
@@ -24,20 +24,27 @@ String entradaCep() {
   }
 }
 
-void cep({required String cep}) async {
+ Future<void> cep({required String cep}) async {
   final Uri url = Uri.https('viacep.com.br', '/ws/$cep/json/');
 
   try {
     var response = await http.get(url);
 
     if (response.statusCode == 200) {
+      
       //? DECODE
       Map<String, dynamic> parsedJson = jsonDecode(response.body);
 
-      //? Serialização
-      Cep cep = Cep.fromJson(map: parsedJson);
+      //? VERIFICAÇÃO
+    if (parsedJson['erro'] == 'true') {
+    print('CEP não encontrado! Tente novamente.');
+    return;
+}
 
-      print('Objeto: ${cep.toString()}');
+      //? Serialização
+      Cep dadosCep = Cep.fromJson(map: parsedJson);
+
+      print('Objeto: ${dadosCep.toString()}');
     } else {
       throw Exception('ERRO: StatusCode: ${response.statusCode}');
     }
@@ -80,19 +87,19 @@ class Cep {
 
   factory Cep.fromJson({required Map<String, dynamic> map}) {
     return Cep(
-      cep: map['cep'],
-      logradouro: map['logradouro'],
-      complemento: map['complemento'],
-      unidade: map['unidade'],
-      bairro: map['bairro'],
-      localidade: map['localidade'],
-      uf: map['uf'],
-      estado: map['estado'],
-      regiao: map['regiao'],
-      ibge: map['ibge'],
-      gia: map['gia'],
-      ddd: map['ddd'],
-      siafi: map['siafi'],
+      cep: map['cep']?.toString() ?? '',
+      logradouro: map['logradouro']?.toString() ?? '',
+      complemento: map['complemento']?.toString() ?? '',
+      unidade: map['unidade']?.toString() ?? '',
+      bairro: map['bairro']?.toString() ?? '',
+      localidade: map['localidade']?.toString() ?? '',
+      uf: map['uf']?.toString() ?? '',
+      estado: map['estado']?.toString() ?? '',
+      regiao: map['regiao']?.toString() ?? '',
+      ibge: map['ibge']?.toString() ?? '',
+      gia: map['gia']?.toString() ?? '',
+      ddd: map['ddd']?.toString() ?? '',
+      siafi: map['siafi']?.toString() ?? ''
     );
   }
 
